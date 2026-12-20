@@ -6,6 +6,14 @@ AXIOM is an independent language design. Its first demanding application will be
 
 **Design draft 0.1 · Documentation only.** There is no compiler release, working build command, benchmark result or verified executable yet. All syntax, interfaces and targets below are proposals.
 
+## Foundational requirement
+
+**Hardware-native execution with optional OS services.** AXIOM should compile application logic to native instructions and let developers choose which operating-system services each path may use. On supported machines, a worker can use authorized buffers and device queues directly. The host still controls access, isolation and recovery.
+
+An application should also be able to **reserve, expand and release hardware resources while running**. The proposed [AXIOM Hardware Resource Manager](docs/resource-manager.md) negotiates leases for CPU, memory and devices. Workers draw from prepared pools. A database can add capacity during a burst and return it once outstanding operations finish.
+
+The performance goal is the highest sustained useful throughput that meets the application's latency, correctness and resource limits. The [evaluation plan](docs/evaluation.md#dynamic-reservation-experiments) counts the cost of reserving, moving and releasing resources.
+
 ## Start with the machine
 
 A developer writing a latency-sensitive loop should be able to ask **“Can this call enter the kernel, obtain more memory, block or yield?”** The answer should cover the slow path and compiler-generated helpers as well as the visible source.
@@ -85,9 +93,13 @@ No language wins every workload. AXIOM should earn adoption by demonstrating spe
     Native executable       Optional OS extension object
            |                            |
       User process             Authorized kernel hook
+           |
+           +---- Management tasks ----> Optional resource manager
+           |                                     |
+           +---- Request workers -----> Leased pools and queues
 ```
 
-The diagram follows a program from source down to the machine. The hardware requirements flow in the opposite direction, constraining which extensions the compiler can select.
+The diagram follows a program from source down to the machine. The manager prepares resources outside the request loop. Workers use the resulting leases directly. The hardware requirements flow in the opposite direction, constraining which extensions the compiler can select.
 
 The first proposed backend writes x86-64 Linux machine code directly. A portable reference interpreter defines a second execution path for comparison. The longer-term goal is a self-hosted compiler, a small optional runtime and libraries for real systems work. Target-bound extensions make hardware dependencies explicit. Portable operations keep the same semantics across backends.
 
@@ -96,6 +108,7 @@ The first proposed backend writes x86-64 Linux machine code directly. A portable
 | Document | What it settles or explores |
 | --- | --- |
 | [Hardware primitives](docs/hardware.md) | What executes on the machine, where delays arise and how extensions compose |
+| [Dynamic hardware reservation](docs/resource-manager.md) | Admission, hardware leases, adaptive scaling, safe release and failure handling |
 | [Application-specific kernel extensions](docs/kernel-extensions.md) | Compiling selected functions for the existing OS, lifecycle, fallback and performance |
 | [Core language](docs/core.md) | The proposed first implementable subset, grammar, types, contracts, effects, errors and program behavior |
 | [Compiler and hardware](docs/architecture.md) | From machine instructions to the toolchain, native ABI, caching, bootstrapping and porting |

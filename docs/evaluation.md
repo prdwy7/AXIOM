@@ -46,6 +46,22 @@ Sweep event size, arrival rate and the fraction of safely discarded messages. Re
 
 Find the highest sustained correct delivery rate that meets a fixed p99 latency and loss budget. Compare that rate with an independently measured bottleneck estimate for the same event mix. State the constraining resource and uncertainty. If a run exceeds the estimated ceiling, investigate the model. Never equate CPU utilization with application efficiency.
 
+## Dynamic reservation experiments
+
+Replay the [database scaling trace](database.md#scaling-a-running-database) with identical requests, durability rules, host limits and failure injections. Compare a fixed preferred allocation, a fixed peak allocation, deterministic AHRM scaling and optional AI-assisted tuning. Keep the same maximum budget and disclose how much capacity each run actually holds.
+
+| Question | Evidence |
+| --- | --- |
+| Did the hot path avoid management overhead? | Trace per-request provider calls, syscalls, allocations, copies and fallback frequency. Include local pool exhaustion |
+| Did growth help? | Record time from demand to usable capacity, queue depth, useful throughput and p99 latency before, during and after each change |
+| Did shrink return capacity safely? | Record drain time, outstanding operations, retained buffers, actual release time and any stale access |
+| Was the resource cost worthwhile? | Integrate granted core-seconds, GiB-seconds and queue-pair-seconds. Include polling, control work, data migration and energy per durable commit |
+| Did policy remain stable? | Count reversals, refused grants, cooldown violations, missed deadlines and impact on a competing workload |
+
+For example, holding 12 cores for 30 seconds and 8 for 90 seconds costs 1,080 core-seconds. Keeping 12 cores for the full 120 seconds costs 1,440 core-seconds. The 25% reduction in reserved capacity is useful only if the dynamic run still meets correctness, latency and throughput requirements. These numbers illustrate accounting only.
+
+Run [R01–R09](resource-manager.md#acceptance-cases) with a deterministic provider before using real hardware. Repeat supported cases on the target provider. A leaked grant, invalid access, lost acknowledged write or unauthorized fallback fails the run regardless of performance.
+
 ## Reproducible protocol
 
 1. Freeze a specification, input corpus, seeds, output checks and acceptance thresholds before tuning. Compare the same useful work, failure semantics, precision and durability guarantees.

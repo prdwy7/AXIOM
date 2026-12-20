@@ -64,6 +64,12 @@ fn read_page(file: &ReadHandle, offset: ByteOffset, dst: &mut [u8; 4096])
 
 The resource report must identify whether a bound is statically checked, dynamically enforced, conditional on a target or unknown. A 4096-byte caller buffer is distinct from 4096 bytes of callee stack. Blocking I/O cannot gain a hard wall-clock guarantee from a type annotation. A deadline needs a scheduler, platform assumptions and a defined timeout result.
 
+### Hardware leases as capabilities
+
+Treat an [AHRM lease](resource-manager.md#leases-and-ownership) as an owned resource. A worker can borrow a pool or receive an exclusive partition. The type checker should prevent a view from escaping its lease and prevent a local release while a live operation still owns the buffer. The provider must also enforce changes the type checker cannot predict, including expiry, quota changes and device loss.
+
+Separate authority to use a queue from authority to resize it. A worker authorized to submit a request cannot silently expand a pool or invoke management services. If submission reaches capacity, return a bounded failure to an authorized caller. A control task can then apply backpressure, retry later or negotiate a new grant.
+
 ## Concurrency and failure
 
 Start with structured tasks. A parent scope joins child tasks or cancels and waits for them to release resources before scope exit. Transferring an owned buffer moves authority. Shared mutation requires a synchronization primitive with explicit rules.

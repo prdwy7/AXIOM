@@ -104,6 +104,14 @@ A model response is untrusted data. Validate its structure, bounds and domain ru
 
 For repeatable processing, record the accepted result and permitted provenance alongside the event that consumed it. Model identity and a random seed alone cannot guarantee replay. A future database can replay an accepted value without calling a remote model during recovery.
 
+## Resource advice
+
+A model can recommend a bounded change to the [hardware resource manager](resource-manager.md#adaptive-policy). Give it aggregate telemetry, the active generation, allowed resource ranges and the optimization objective. Its output should identify the suspected bottleneck, a proposed target, an observation period and a rollback condition. Keep live handles, application data and credentials outside that interface.
+
+For example, when memory bandwidth is saturated and additional workers increase p99 latency, a model might recommend fewer workers or better placement. The deterministic controller checks the proposal against the latest grant, validates permissions and tests a bounded change. Reject stale, unsupported or over-budget suggestions. If the model times out, continue with ordinary policy. No model call belongs on the per-request path.
+
+Compare model-assisted tuning with fixed allocations and deterministic scaling under the same workload and budgets. Include inference time, energy, failed changes and recovery costs.
+
 ## Research questions
 
 - Do typed holes improve correct completion under an equal inference budget?

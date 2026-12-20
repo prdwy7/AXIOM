@@ -9,6 +9,7 @@ The current deliverable is a design for a new language. The database is a future
 | Choice | Reason | Revisit when |
 | --- | --- | --- |
 | Independent source grammar and semantics | Let resource restrictions, shapes, contracts and effects influence the design from the beginning | Experience exposes an ambiguity or a smaller equivalent rule |
+| Hardware-native execution with optional OS services | Keep resource negotiation outside restricted paths and make active dependencies observable | Provider tests expose a hidden service or an unsupported guarantee |
 | A processor and privilege profile beneath each extension | Expose where control passes to hardware, a runtime or the kernel | A second target reveals hidden machine assumptions |
 | Reference evaluator plus direct native emitter | Compare semantics with inspectable machine code | Optimizer or portability needs justify another backend |
 | Python standard library as a bootstrap option | Keep the initial toolchain small and avoid a runtime dependency in generated programs | Compiler throughput becomes a bottleneck or AXIOM can host itself |
@@ -28,8 +29,10 @@ These decisions refine the initial concept. Using an existing backend such as LL
 | 3 · First extension | Scalar and SIMD implementations of one exact kernel with a target selection report | Force both variants, verify tails and access bounds, publish latency and code size, and reject a prohibited helper |
 | 4 · Systems foundation | Records, tagged results, fixed-width integers, borrowing, bounded regions, libraries and modules | Demonstrate the [bounded reservation](hardware.md#5-bounded-reservation) example, rejection of stale views and versioned byte fixtures |
 | 4A · Optional kernel extension | Compile a bounded function for an existing Linux socket hook alongside the native host program | Pass [extension acceptance tests](kernel-extensions.md#acceptance-tests), including denied activation, clean detach and measured break-even against user space |
+| 4B · Dynamic hardware reservation | AHRM lease types, grouped admission, prepared pools and a deterministic provider | Pass [R01–R09](resource-manager.md#acceptance-cases), including rollback, revocation and stale generation checks |
 | 5 · Independent port | AArch64 Linux backend and explicit external ABI adapters | Compare exact results on real hardware and disclose platform differences |
 | 6 · Storage capabilities | File interfaces, explicit failure, synchronization, cancellation and fault testing | Pass the [database readiness checks](database.md#readiness-for-a-database-prototype) before beginning a separate storage project |
+| 6A · Direct device access | An authorized device provider with explicit hosted alternatives and observable resizing | Repeat supported lease tests on hardware and publish the [scaling comparison](evaluation.md#dynamic-reservation-experiments) with transition costs |
 | 7 · Ecosystem | Stable package boundaries, tooling, self-hosting experiments and additional devices | Rebuild the compiler with itself, compare outputs, audit dependencies and retain an independent reference path |
 
 Begin proof research alongside the reference semantics. Start with exact arithmetic and one independently checked transformation. Broaden only after publishing the precise statement, trusted assumptions, acceptance tests and rejection tests. No stage automatically implies end-to-end verification.

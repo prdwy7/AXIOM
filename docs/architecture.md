@@ -127,7 +127,7 @@ A target descriptor should state the architecture, operating system or bare-meta
 1. Use conservative baseline instructions for the selected target.
 2. Attach explicit requirements to each specialized variant. Detect support through trusted platform interfaces. For example, check operating-system vector state support as well as CPU feature bits.
 3. Select a compatible variant at load time or an agreed dispatch point. Include conversion, transfer and synchronization costs in the decision.
-4. Fall back to an equivalent implementation where one exists. Fail clearly before launching work if a required device or service is missing.
+4. Fall back only to an explicitly permitted implementation with equivalent semantics and compatible resource restrictions. Fail clearly before launching work if a required device or service is missing.
 5. Record the selected variant and make it possible to force a baseline for debugging. Repeat conformance tests on actual hardware.
 
 | Target family | Proposed role | Admission criterion |
@@ -141,6 +141,14 @@ A target descriptor should state the architecture, operating system or bare-meta
 | Bare metal | Freestanding subset | A platform contract for startup, memory and available effects |
 
 A portable program may need recompilation. An executable is tied to its target. A persistent format has its own compatibility rules independent of either. See [database requirements](database.md#bytes-that-outlive-a-compiler).
+
+## Build requirements and runtime grants
+
+A hardware-aware build records each variant's instruction set, effects, resource bounds, device operations and allowed alternatives. An application can require a direct submission path for a particular function while permitting hosted management calls elsewhere. Keep all reachable helpers and error paths in the audit.
+
+At deployment the [AXIOM Hardware Resource Manager](resource-manager.md) matches these requirements to live provider grants. The compiler can check a lease's type and permitted uses. Only the provider can establish current capacity, exclusivity and device access. Never embed a live device handle or assume that yesterday's grant remains valid in a cached executable.
+
+At a resize boundary, revalidate any variant whose assumptions changed. A worker moved to a different CPU cluster may need a different instruction set or memory placement. Publish its compatible implementation and lease generation together. Refuse the change if no permitted implementation meets the requirements.
 
 ## Incremental builds and self-hosting
 

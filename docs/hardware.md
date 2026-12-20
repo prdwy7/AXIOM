@@ -6,6 +6,8 @@ Start at the machine. What can this processor do, in this privilege mode, with t
 
 The design goal is to answer a concrete question for any critical function. **After setup, which instructions can this function execute, what outside services can it request, and what could still delay it?**
 
+**Hardware-native execution with optional OS services** is a design requirement. An application can mix hosted calls, [kernel extensions](kernel-extensions.md) and authorized direct hardware access. A hybrid design might use a hosted control plane to acquire resources, an application-specific socket filter for telemetry and a direct storage queue for data. Each path has its own permissions, costs and fallback rules.
+
 ## 1. The smallest controllable unit
 
 Use an architectural operation as the smallest stable building block available to a programmer. Examples include a sign-extending load, an integer addition, an acquire load, a release store, a fence and a platform trap instruction. An operation may lower to one instruction on one target and a checked sequence on another.
@@ -79,6 +81,12 @@ A [kernel extension](kernel-extensions.md) changes where selected work executes 
 
 A freestanding image removes the dependency on a general-purpose OS only when the required platform responsibilities are implemented elsewhere. It may increase engineering and verification costs.
 
+### Direct hardware paths
+
+On supported Linux deployments, a user-space NVMe driver such as SPDK can operate assigned storage queues. A network application might use DPDK or a supported AF_XDP zero-copy configuration. The driver, device, memory isolation and actual transfer mode all matter. Report whether the active path copies data, uses kernel notification or requires polling. Charge polling cores to the application.
+
+The [resource manager](resource-manager.md#request-a-range-and-inspect-the-grant) negotiates access to these facilities. Device discovery alone never authorizes access. If a queue requires a kernel wakeup under load, a strict no-syscall path must return control to an authorized caller or decline that configuration.
+
 ## 4. What an extension must declare
 
 Treat an extension as a checked implementation of an operation with a visible dependency list. It may be made of other extensions. Its source and generated code must be inspectable.
@@ -97,6 +105,8 @@ Treat an extension as a checked implementation of an operation with a visible de
 A composed extension inherits the reachable operations of its dependencies. For sequential work, add operation counts along the path. For alternative branches, take the worst permitted path for a bound. For loops, require a proven iteration bound before claiming a finite count. Peak live memory depends on overlapping lifetimes. Parallel work needs separate totals for work and elapsed time. Unknown costs must remain visible.
 
 ## 5. Bounded reservation
+
+This example covers local allocation within a [prepared pool](resource-manager.md#separate-management-from-execution). Reserving physical capacity from the host is a separate operation.
 
 Suppose a query needs space for temporary results. During setup the caller obtains a region with an aligned base, a capacity and an initially zero cursor. It gives one worker exclusive access. The following pseudocode omits the future ownership syntax.
 

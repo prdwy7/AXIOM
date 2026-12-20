@@ -18,6 +18,23 @@ The future database should be written in AXIOM as an independent application. It
 
 Avoid special grammar for tables, transactions or SQL until multiple applications demonstrate a need that good library abstractions cannot meet.
 
+## Scaling a running database
+
+Consider the [proposed resource declaration](resource-manager.md#request-a-range-and-inspect-the-grant) on a host that supports live changes. The table describes one hypothetical workload trace. Capacities are grants to this application. They exclude host resources reserved for other users and the OS.
+
+| Phase | Exclusive physical cores | Memory | NVMe queue pairs | Decision |
+| --- | ---: | ---: | ---: | --- |
+| Startup | 8 | 64 GiB | 4 | Prepare worker pools and recover the log before admitting clients |
+| Write burst | 12 | 72 GiB | 6 | Add workers, buffers and queues together after confirming device headroom |
+| Bandwidth saturation | 12 | 72 GiB | 6 | Hold capacity and apply backpressure if extra workers would only increase contention |
+| Demand subsides | 8 | 64 GiB | 4 | Drain two queues, retire four workers and reclaim 8 GiB when safe |
+
+**Growth failure.** If the provider grants extra memory but refuses the new queues, discard the provisional plan and account for its cleanup. Continue serving at the previous valid capacity. A resource decision must never weaken the durability barrier.
+
+**Shrink failure.** Suppose one retiring queue still holds a log write and a reader has pinned a page in the retiring pool. Keep the affected memory and queue until completion and release of the pin. If the page cannot be reclaimed, report the outstanding allocation and defer the reduction. Never report the target as the actual grant until the transition completes.
+
+**Unexpected device loss.** Stop submissions to the lost generation, quarantine memory still exposed to the device and reconcile uncertain writes through the [recovery protocol](#durable-state-and-failures). A replacement queue cannot establish what the previous device persisted.
+
 ## Where a kernel extension could help
 
 A database might use an [application-specific OS extension](kernel-extensions.md) to exclude irrelevant optional telemetry on a dedicated monitoring socket. Keep transaction validation, authorization, durable commit decisions and recovery in the database. A filter that cannot establish relevance must deliver the original input. Never discard a client operation on the strength of an untrusted header.
