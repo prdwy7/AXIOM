@@ -27,6 +27,7 @@ These decisions refine the initial concept. Using an existing backend such as LL
 | 2 · Native execution | ELF64 emitter, startup, checked operations, argument and output helpers | Compare every accepted Core case across native and reference paths. Inspect generated calls, stack bounds and trap behavior |
 | 3 · First extension | Scalar and SIMD implementations of one exact kernel with a target selection report | Force both variants, verify tails and access bounds, publish latency and code size, and reject a prohibited helper |
 | 4 · Systems foundation | Records, tagged results, fixed-width integers, borrowing, bounded regions, libraries and modules | Demonstrate the [bounded reservation](hardware.md#5-bounded-reservation) example, rejection of stale views and versioned byte fixtures |
+| 4A · Optional kernel extension | Compile a bounded function for an existing Linux socket hook alongside the native host program | Pass [extension acceptance tests](kernel-extensions.md#acceptance-tests), including denied activation, clean detach and measured break-even against user space |
 | 5 · Independent port | AArch64 Linux backend and explicit external ABI adapters | Compare exact results on real hardware and disclose platform differences |
 | 6 · Storage capabilities | File interfaces, explicit failure, synchronization, cancellation and fault testing | Pass the [database readiness checks](database.md#readiness-for-a-database-prototype) before beginning a separate storage project |
 | 7 · Ecosystem | Stable package boundaries, tooling, self-hosting experiments and additional devices | Rebuild the compiler with itself, compare outputs, audit dependencies and retain an independent reference path |
@@ -39,7 +40,7 @@ Begin proof research alongside the reference semantics. Start with exact arithme
 | --- | --- |
 | Which operations deserve primitive status? | Implement the same dot product, region reservation and queue handoff on two architectures. Identify which details actually need language support |
 | Where should restrictions be enforced? | Trace a compile-time prohibition from source through an inserted helper to the final executable. Include an indirect call and a trap path |
-| Should a dedicated kernel profile prohibit all traps? | Compare proof requirements and generated code for explicit error returns versus fail-fast guards |
+| Should a numerical compute profile prohibit all traps? | Compare proof requirements and generated code for explicit error returns versus fail-fast guards |
 | Which memory rules are usable for database buffers? | Model a pinned page, an in-flight device request and a cancelled read. Check recovery of ownership on every path |
 | When is a new backend worthwhile? | Compare direct emission with an established optimizing backend using equal semantics, compile time and runtime budgets |
 | Can a model improve implementation without changing authority? | Run the controlled [agent experiment](evaluation.md#agent-assisted-development) with and without typed holes |

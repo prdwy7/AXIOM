@@ -16,6 +16,14 @@ For example, an application can obtain memory from Linux during setup, use a bou
 
 **Start with [Hardware primitives and extension design](docs/hardware.md)** for the machine-to-application model, latency sources and proposed inspection tools.
 
+## One application, two execution contexts
+
+An AXIOM build should be able to produce a normal executable and a **companion kernel extension for that application**. The existing OS stays in control. The compiler checks which selected functions can run at a supported kernel hook and generates a matching user-space path.
+
+For example, a service could filter irrelevant telemetry on its own socket before the OS queues messages and wakes a worker. The application still handles validation, business logic and unfamiliar inputs. The build should explain which work moves, how the extension is scoped and when using it pays off.
+
+See [Application-specific kernel extensions](docs/kernel-extensions.md) for the proposed Linux eBPF target, deployment controls and break-even calculation.
+
 ## The central idea
 
 A programmer should be able to say what a computation means, what resources it may use and which properties a replacement must preserve. A compiler, a human or an AI system can then propose a faster implementation. The same checks apply regardless of who wrote it.
@@ -72,10 +80,11 @@ No language wins every workload. AXIOM should earn adoption by demonstrating spe
         Safety and contract obligations --> Evidence checker
                    |
        Target selection and scheduling
-                   |
-         Machine instructions and ABI
-                   |
-       CPU first, other devices in stages
+           +----------------------------+
+           |                            |
+    Native executable       Optional OS extension object
+           |                            |
+      User process             Authorized kernel hook
 ```
 
 The diagram follows a program from source down to the machine. The hardware requirements flow in the opposite direction, constraining which extensions the compiler can select.
@@ -87,6 +96,7 @@ The first proposed backend writes x86-64 Linux machine code directly. A portable
 | Document | What it settles or explores |
 | --- | --- |
 | [Hardware primitives](docs/hardware.md) | What executes on the machine, where delays arise and how extensions compose |
+| [Application-specific kernel extensions](docs/kernel-extensions.md) | Compiling selected functions for the existing OS, lifecycle, fallback and performance |
 | [Core language](docs/core.md) | The proposed first implementable subset, grammar, types, contracts, effects, errors and program behavior |
 | [Compiler and hardware](docs/architecture.md) | From machine instructions to the toolchain, native ABI, caching, bootstrapping and porting |
 | [AI-native programming](docs/ai-native.md) | How agents query the compiler, how numerical kernels behave and where models are allowed |

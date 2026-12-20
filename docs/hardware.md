@@ -35,6 +35,7 @@ Target-specific building blocks
 Optional facilities selected by the application
   +-- caller-owned memory and an inline loop
   +-- process services through an operating-system ABI
+  +-- an optional function at an authorized OS hook
   +-- an executor, allocator or threaded runtime
   +-- a permitted device queue and completion interface
   +-- freestanding startup and board-specific drivers
@@ -70,8 +71,11 @@ A target should describe ISA version, instruction extensions, endianness, page s
 | Deployment | Directly available | Still required |
 | --- | --- | --- |
 | Hosted user process | Permitted instructions and mapped process memory | OS loader, scheduling, isolation and authorized services |
+| Process with a companion kernel extension | A bounded operation at an OS-provided hook, such as a filter on an owned socket | Explicit authorization, host validation, lifecycle management and fallback |
 | Hosted process with delegated device access | Permitted mapped buffers and queue operations | OS or driver setup, memory isolation, device ownership and recovery |
 | Freestanding image | Instructions allowed at the chosen privilege level and platform-provided resources | Startup, memory map, exceptions, interrupts, drivers and a platform safety policy |
+
+A [kernel extension](kernel-extensions.md) changes where selected work executes within a running OS. Its benefit comes from avoiding unnecessary work across that boundary. The OS still schedules the application and controls the hook.
 
 A freestanding image removes the dependency on a general-purpose OS only when the required platform responsibilities are implemented elsewhere. It may increase engineering and verification costs.
 

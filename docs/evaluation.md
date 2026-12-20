@@ -38,6 +38,14 @@ For H1, match the backing capacity and include memory preparation, release and r
 
 A hypothetical batch of 1000 records incurs one service request taking 8 microseconds and 200 microseconds of computation. Its average service cost is 8 nanoseconds per record. A record waiting for a batch to fill can still suffer far more than 8 nanoseconds of additional latency. Report the waiting distribution and throughput separately. The numbers in this example illustrate arithmetic only.
 
+## Application-specific kernel extensions
+
+For the [socket filter experiment](kernel-extensions.md#when-does-it-pay-off), replay an identical offered event trace against three configurations. Compare tuned user-space filtering, the closest existing OS facility and the AXIOM extension. Record the active hook, kernel version, interpreter or JIT mode, queue limits, batching and CPU placement. Count kernel work on every participating core, including work outside the application's own process time.
+
+Sweep event size, arrival rate and the fraction of safely discarded messages. Report total offered messages, intentional exclusions, accidental losses, correct results delivered, useful throughput and tail latency. Run a control where every event must pass. This reveals the cost of the hook when it saves no work.
+
+Find the highest sustained correct delivery rate that meets a fixed p99 latency and loss budget. Compare that rate with an independently measured bottleneck estimate for the same event mix. State the constraining resource and uncertainty. If a run exceeds the estimated ceiling, investigate the model. Never equate CPU utilization with application efficiency.
+
 ## Reproducible protocol
 
 1. Freeze a specification, input corpus, seeds, output checks and acceptance thresholds before tuning. Compare the same useful work, failure semantics, precision and durability guarantees.

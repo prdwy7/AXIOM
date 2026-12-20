@@ -18,6 +18,12 @@ The future database should be written in AXIOM as an independent application. It
 
 Avoid special grammar for tables, transactions or SQL until multiple applications demonstrate a need that good library abstractions cannot meet.
 
+## Where a kernel extension could help
+
+A database might use an [application-specific OS extension](kernel-extensions.md) to exclude irrelevant optional telemetry on a dedicated monitoring socket. Keep transaction validation, authorization, durable commit decisions and recovery in the database. A filter that cannot establish relevance must deliver the original input. Never discard a client operation on the strength of an untrusted header.
+
+For storage requests, compare a tuned user-space implementation using the OS's existing batch APIs first. Moving a user-resident query into the kernel can add copies, execution restrictions and extra transitions. Require evidence of avoided work and identical durability semantics before adopting a custom extension. Measure durable transactions per second within a fixed tail-latency budget.
+
 ## Bytes that outlive a compiler
 
 An application that writes native structs to disk inherits the compiler's decisions about widths, padding, alignment, tags and pointer representation. Instead, define an external byte format. The following deliberately small test fixture exercises a codec. A production database format remains an open decision.

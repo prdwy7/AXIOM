@@ -18,7 +18,7 @@ Read [Hardware primitives and extension design](hardware.md) first. Each backend
 | Libraries | Allocators, collections, codecs, I/O, tasks and device interfaces | Library versions and platform adapters |
 | Applications | Policies, protocols, formats, services and a future database | Application releases, migrations and deployments |
 
-Machine code is the lowest executable boundary. A new language needs a precise mapping onto existing instruction sets. Designing a new CPU instruction set, kernel, database or model service is outside the initial compiler scope.
+Machine code is the lowest executable boundary. A new language needs a precise mapping onto existing instruction sets. An optional [application-specific extension](kernel-extensions.md) can run in the existing OS kernel. The compiler targets its supported interfaces. The OS remains responsible for device access, scheduling and isolation.
 
 ## Compilation path
 
@@ -57,6 +57,12 @@ Machine code is the lowest executable boundary. A new language needs a precise m
 | Package | Executable, target metadata and a reproducible account of the build | Missing mandatory target or incompatible cached artifact |
 
 The reference evaluator should walk the checked syntax tree independently of native lowering. This catches backend mistakes that two paths sharing an optimizer could miss. Bugs in the common parser and checker still require independent conformance cases.
+
+## Compiling for two execution contexts
+
+For an application requesting kernel acceleration, split the checked program before target lowering. Keep the reference implementation in the host binary. Compile explicitly selected functions separately under the extension interface's pointer, helper, stack, control-flow and failure rules. Both outputs carry the same interface revision.
+
+The host backend emits normal CPU instructions. A proposed Linux eBPF backend emits a restricted instruction stream and metadata for an authorized host to validate and attach. The running OS can interpret or compile that stream for the CPU. A build must never activate its own extension. Report target incompatibility and use only the fallback specified by the deployment policy.
 
 ## One operation through the compiler
 
@@ -128,6 +134,7 @@ A target descriptor should state the architecture, operating system or bare-meta
 | --- | --- | --- |
 | Portable evaluator | Executable reference for Core | Independent expected results and failure traces |
 | x86-64 Linux | First machine-code target | Full Core comparison and binary inspection |
+| Linux eBPF | Companion code at an authorized application hook | Verifier acceptance, scope checks, host equivalence, cleanup and measured benefit |
 | AArch64 Linux | First independent ISA port | Same programs and observations on physical hardware |
 | RISC-V | Expose assumptions about instructions, alignment and word sizes | ISA-specific tests and documented extension requirements |
 | GPU or NPU | Selected compute kernels | Explicit numeric policy, data movement and fallback tests |
